@@ -4,7 +4,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const LIQ=['#ffb01f','#e8325a','#ff7a2f','#8fd14f','#38a6e8','#f58ac0','#b04a2f','#f7e04a'];
-let S={v:1,view:'home',players:[],uid:1,packs:Object.fromEntries(MODES.famille.packs.map(k=>[k,1])),len:30,force:1,son:true,kind:'alcool',draft:'',mdraft:'',mine:[],mode:'famille',tab:'partie',adv:false,solo:null,max:30,equipes:false,sc:[0,0],tour:0,vu:false,seen:[],card:null,n:0,phase:'play',sel:[],res:null,rules:[],undo:null,sheet:null,ruleId:null};
+let S={v:1,view:'home',players:[],uid:1,packs:Object.fromEntries(MODES.famille.packs.map(k=>[k,1])),len:30,force:1,son:true,kind:'alcool',draft:'',mdraft:'',mine:[],mode:'famille',tab:'partie',adv:false,solo:null,theme:null,max:30,equipes:false,sc:[0,0],tour:0,vu:false,seen:[],card:null,n:0,phase:'play',sel:[],res:null,rules:[],undo:null,sheet:null,ruleId:null};
 let timers=[], left=0, live='';   // live : minuteur en cours, jamais sauvegardé
 const stop=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];live=''};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -22,7 +22,6 @@ function glass(kind,col,look=0,mood='smile'){
   const legs=(x,y)=>`<path d="M${x-13} ${y}v10h-9M${x+13} ${y}v10h9" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   const rgb=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)), ton=(k,b)=>`rgb(${rgb.map(x=>Math.round(x*k+b)).join()})`;
   const wrap=s=>`<svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="l${id}" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="${ton(.72,71)}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${ton(.7,0)}"/></linearGradient></defs><ellipse cx="60" cy="145" rx="38" ry="4.5" fill="#000" opacity=".28"/>${s.replaceAll(`fill="${col}"`,`fill="url(#l${id})"`)}</svg>`;
-  if(kind==='enfant') return wrap(`${legs(58,134)}<path d="M72 36V12l18-6" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M72 36V12l18-6" fill="none" stroke="#d81e46" stroke-width="7" stroke-dasharray="6 6"/><path d="M24 46l12-16h56l6 16z" fill="#fff"/><path d="M24 46h74v82q0 8-8 8H32q-8 0-8-8z" fill="${col}"/><path d="M84 46h14v82q0 8-8 8h-6z" fill="${ink}" opacity=".16"/><path d="M24 60h74v7H24z" fill="#fff"/><circle cx="58" cy="94" r="31" fill="#fff" opacity=".8"/>${face(58,88)}`);
   if(kind==='soft') return wrap(`${legs(58,134)}<path d="M68 60L82 8h14" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><clipPath id="${id}"><path d="M22 32h74l-9 98q-1 8-9 8H40q-8 0-9-8z"/></clipPath><g clip-path="url(#${id})"><path d="M0 0h120v150H0z" fill="#fff" opacity=".65"/><path d="M0 54q30-8 60 0t60 0v96H0z" fill="${col}"/><rect x="34" y="50" width="17" height="17" rx="4" fill="#fff" opacity=".65" transform="rotate(14 42 58)"/><rect x="62" y="56" width="16" height="16" rx="4" fill="#fff" opacity=".55" transform="rotate(-12 70 64)"/><path d="M84 0h36v150H74z" fill="${ink}" opacity=".14"/></g><circle cx="24" cy="34" r="17" fill="#ffe14a"/><circle cx="24" cy="34" r="12.5" fill="#fff6b8"/><path d="M24 22v24M12 34h24M16 26l16 16M32 26L16 42" stroke="#ffd21f" stroke-width="2.5"/>${face(58,94)}`);
   const v=look%3;
   if(v===0) return wrap(`${legs(54,134)}<path d="M86 58h10q14 0 14 14v24q0 14-14 14H86" fill="none" stroke="#fff" stroke-width="10"/><path d="M18 36h72v94q0 8-8 8H26q-8 0-8-8z" fill="${col}"/><path d="M76 40h14v90q0 8-8 8h-6z" fill="${ink}" opacity=".15"/><path d="M26 58v58" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M14 44q-6-16 10-20 6-14 22-8 12-10 24 1 18-3 20 13 8 10-3 18-3 14-12 4-8 10-18 2-10 9-19 0-12 6-24-10z" fill="#fff"/>${face(54,86)}`);
@@ -31,16 +30,15 @@ function glass(kind,col,look=0,mood='smile'){
 }
 const P=id=>S.players.find(p=>p.id===id);
 const face=(p,m)=>glass(p.kind,LIQ[p.id%LIQ.length],p.id,m);
-const kids=()=>S.players.some(p=>p.kind==='enfant');
 const EQ=['Les Rouges','Les Bleus'];
 const team=e=>S.players.filter(p=>p.eq===e);
 // complète les joueurs sans équipe en gardant les équipes équilibrées
 const ranger=()=>S.players.forEach(p=>{if(p.eq!==0&&p.eq!==1)p.eq=team(0).length<=team(1).length?0:1});
-const melanger=()=>{const l=shuf(S.players).sort((a,b)=>(a.kind==='enfant')-(b.kind==='enfant')),d=rnd(2);l.forEach((p,i)=>p.eq=(i+d)%2)};
+const melanger=()=>{const l=shuf(S.players),d=rnd(2);l.forEach((p,i)=>p.eq=(i+d)%2)};
 const adv=a=>{const l=S.players.filter(p=>p.id!==a&&(!S.equipes||p.eq!==P(a)?.eq));return l.length?l:S.players.filter(p=>p.id!==a)};
-const can=k=>!(k==='imposteur'&&S.equipes)&&!(k==='piment'&&kids())&&!(k==='imposteur'&&S.players.length<3);
+const can=k=>!(k==='imposteur'&&S.equipes)&&!(k==='imposteur'&&S.players.length<3);
 const packsOn=()=>Object.keys(PACKS).filter(k=>S.packs[k]&&can(k)).concat(S.mine.length?['perso']:[]);
-const info=t=>t==='perso'?{nom:'Votre carte',c:'#74452a',t:'#fff'}:t==='eau'?{nom:"Tournée d'eau",c:'#12627a',t:'#fff'}:PACKS[t];
+const info=t=>S.card?.th&&t!=='eau'?{...THEMES[S.card.th],nom:THEMES[S.card.th].nom+', '+POPTYPES[t].toLowerCase()}:t==='perso'?{nom:'Votre carte',c:'#74452a',t:'#fff'}:t==='eau'?{nom:"Tournée d'eau",c:'#12627a',t:'#fff'}:PACKS[t];
 const gorg=n=>n+(n>1?' gorgées':' gorgée');
 
 /* Tirage */
@@ -50,26 +48,29 @@ function draw(){
   if(S.n>=S.max)return finish();
   S.n++;
   if(S.n%10===0&&S.players.some(p=>p.kind==='alcool')){S.card={type:'eau'};return}
-  let types=S.solo&&can(S.solo)?[S.solo]:packsOn();
+  const th=S.theme&&(S.theme==='mix'?pick(Object.keys(POP)):S.theme), src=th?POP[th]:CARTES;
+  let types=th?Object.keys(src):S.solo&&can(S.solo)?[S.solo]:packsOn();
   if(!types.length)types=['qui'];
   if(S.rules.length>=2&&types.length>1)types=types.filter(t=>t!=='regle');
   if(types.length>1)types=types.filter(t=>t!==S.card?.type);
-  const type=pick(types), pool=(type==='perso'?S.mine:CARTES[type]).map((c,i)=>[c,type+':'+(type==='perso'?c:i)]);
+  const type=pick(types), pre=(th?th+'/':'')+type+':', pool=(type==='perso'?S.mine:src[type]).map((c,i)=>[c,pre+(type==='perso'?c:i)]);
   let free=pool.filter(x=>!S.seen.includes(x[1]));
-  if(!free.length){S.seen=S.seen.filter(k=>!k.startsWith(type+':'));free=pool}
+  if(!free.length){S.seen=S.seen.filter(k=>!k.startsWith(pre));free=pool}
   const [c,k]=pick(free); S.seen.push(k);
   const mine=S.equipes&&team(S.tour).length?team(S.tour):S.players;
   const low=Math.min(...mine.map(p=>p.turns)), a=pick(mine.filter(p=>p.turns===low));
   // en équipes : on affronte un adversaire, mais on devine avec un partenaire
   const amis=S.players.filter(p=>p!==a&&p.eq===a.eq), b=pick(S.equipes?(type==='devine'&&amis.length?amis:adv(a.id)):S.players.filter(p=>p!==a));
-  const card={type,a:a.id,b:b.id,pen:1+rnd(S.force),trio:shuf(S.players).slice(0,3).map(p=>p.id)};
+  const card={type,th,a:a.id,b:b.id,pen:1+rnd(S.force),trio:shuf(S.players).slice(0,3).map(p=>p.id)};
   const raw=Array.isArray(c)?c[0]:c;
-  if(['defi','quiz','duel','pile','cartes','devine'].includes(type)||String(raw).includes('{a}')){a.turns++;S.tour=1-a.eq||0}
+  if(['defi','quiz','duel','pile','cartes','devine','rebus','secret'].includes(type)||String(raw).includes('{a}')){a.turns++;S.tour=1-a.eq||0}
   if(type==='duel'||type==='devine')b.turns++;
   if(type==='quiz'){card.txt=c[0];card.good=c[1][0];card.ch=shuf(c[1])}
   else if(type==='plutot')card.ch=c;
   else if(type==='imposteur'){const w=shuf(c);card.mot=w[0];card.faux=w[1];card.ordre=shuf(S.players).map(p=>p.id);card.imp=pick(card.ordre);card.i=0;card.debut=pick(card.ordre)}
   else if(type==='devine'){card.theme=c[0];card.mots=shuf(c[1]);card.w=card.k=0}
+  else if(type==='rebus'){card.txt=c[0];card.good=c[1]}
+  else if(type==='secret'){card.txt=c;card.sec=45}
   else if(type==='roue'){card.ordre=S.players.map(p=>p.id);card.elu=pick(card.ordre);card.txt=c[0];card.eff=c[1]}
   else if(type==='pile')card.but=c;
   else if(type==='cartes'){card.txt=c;card.v=[2+rnd(12)];while(card.v.length<4){const x=1+rnd(13);if(x!==card.v.at(-1))card.v.push(x)}card.suite=[0,0,0,0].map(()=>rnd(4));card.s=0}
@@ -92,21 +93,20 @@ function finish(){
   S.fini=true;
 }
 const rank=()=>[...S.players].sort((a,b)=>a.pts-b.pts||b.given-a.given);
-/* Pénalités : gorgées pour les adultes, gage pour les enfants */
+/* Pénalités : gorgées pour les adultes, avec ou sans alcool */
 function apply(ids,n,giver){
   S.undo=JSON.stringify({sc:S.sc,players:S.players,phase:S.phase,sel:S.sel});
   if(giver&&P(giver))P(giver).given+=n*ids.length;
   S.res=ids.map(P).filter(Boolean).map(p=>{
     const alc0=p.alc; p.pts+=n; if(S.equipes)S.sc[1-p.eq]++; let txt,eau=false;
-    if(p.kind==='enfant')txt='Gage : '+pick(GAGES)+'.';
-    else if(p.kind==='soft')txt=gorg(n)+' sans alcool';
+    if(p.kind==='soft')txt=gorg(n)+' sans alcool';
     else{const b=p.alc;p.alc+=n;txt=gorg(n);eau=Math.floor(p.alc/12)>Math.floor(b/12)}
     return{id:p.id,txt,eau,n,alc0}});
   S.phase='res'; beep(520);buzz(40);
 }
 
 /* Écrans */
-const KINDS={alcool:'Alcool',soft:'Sans alcool',enfant:'Moins de 18'};
+const KINDS={alcool:'Alcool',soft:'Sans alcool'};
 const seg=(act,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`;
 const ligne=p=>`<li>${face(p)}<b>${esc(p.name)}${p.wins?`<small>${p.wins} victoire${p.wins>1?'s':''}</small>`:''}</b>${S.equipes?`<button class="x" data-act="camp" data-v="${p.id}" aria-label="Changer ${esc(p.name)} d’équipe">${ico('camp')}</button>`:''}<select id="k${p.id}" data-kind="${p.id}" aria-label="Boisson de ${esc(p.name)}">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}"${k===p.kind?' selected':''}>${l}</option>`).join('')}</select><button class="x" data-act="del" data-v="${p.id}" aria-label="Retirer ${esc(p.name)}"${S.view==='game'&&S.players.length<3?' disabled':''}>${ico('x')}</button></li>`;
 const editor=()=>`${seg('kind',S.kind,Object.entries(KINDS))}
@@ -114,21 +114,21 @@ const editor=()=>`${seg('kind',S.kind,Object.entries(KINDS))}
 ${S.view==='home'&&S.players.length>1?`<div class="eqs">${seg('equipes',S.equipes,[[false,'Chacun pour soi'],[true,'En équipes']])}</div>`:''}
 ${S.equipes?EQ.map((n,e)=>`<h3 class="eq e${e}">${n}</h3><ul class="pl">${team(e).map(ligne).join('')||'<li>Personne ici pour l’instant</li>'}</ul>`).join('')+(S.view==='home'?'<button class="more" data-act="melanger">Mélanger les équipes</button><p class="note">Une seule règle : quand quelqu’un perd, l’équipe adverse marque 1 point.</p>':''):`<ul class="pl">${S.players.map(ligne).join('')}</ul>`}`;
 const badge=k=>`<i class="bd" style="--c:${PACKS[k].c};--t:${PACKS[k].t}">${ico(k)}</i>`;
-const home=()=>{const n=S.players.length,k=kids(),vide=S.equipes&&!(team(0).length&&team(1).length),ok=n>1&&!vide&&packsOn().length,mini=S.tab==='mini';return`
-<header class="hero"><div class="w"><h1>Tchin !</h1><div class="trio">${glass('alcool','#ffb01f',0)}${glass('enfant','#38a6e8')}${glass('soft','#ff7a2f')}</div></div></header>
+const home=()=>{const n=S.players.length,vide=S.equipes&&!(team(0).length&&team(1).length),ok=n>1&&!vide&&packsOn().length,mini=S.tab==='mini',pop=S.tab==='pop';return`
+<header class="hero"><div class="w"><h1>Tchin !</h1><div class="trio">${glass('alcool','#ffb01f',0)}${glass('alcool','#e8325a',1)}${glass('soft','#ff7a2f')}</div></div></header>
 <main class="w home">
-${S.vu?'':`<section class="how"><h2>Comment on joue</h2><ol><li>Ajoutez les joueurs et ce qu’ils boivent.</li><li>Lisez la carte à voix haute et jouez.</li><li>Le perdant boit. Les enfants font un gage.</li></ol></section>`}
-<section><h2>Qui joue ?</h2>${editor()}<p class="note">${n<2?'Ajoutez au moins deux joueurs.':'Les moins de 18 ans font des gages, jamais d’alcool.'}</p></section>
-<section><h2>On joue à quoi ?</h2>${seg('tab',S.tab,[['partie','Partie complète'],['mini','Un mini-jeu']])}
-${mini?`<div class="list">${MINI.map(m=>{const no=n<2||vide||!can(m);return`<button data-act="start" data-v="${m}"${no?' disabled':''}>${badge(m)}<span><strong>${PACKS[m].nom}</strong>${m==='imposteur'&&S.equipes?'Se joue chacun pour soi':m==='imposteur'&&n<3?'À partir de 3 joueurs':PACKS[m].desc}</span></button>`}).join('')}</div>`
-:`<div class="modes">${Object.entries(MODES).map(([id,m])=>{const no=id==='piment'&&k;return`<button data-act="mode" data-v="${id}" aria-pressed="${S.mode===id&&!no}"${no?' disabled':''}><strong>${m.nom}</strong>${no?'Bloquée : un enfant joue':m.desc}</button>`}).join('')}</div>
+${S.vu?'':`<section class="how"><h2>Comment on joue</h2><ol><li>Ajoutez les joueurs et ce qu’ils boivent.</li><li>Lisez la carte à voix haute et jouez.</li><li>Le perdant boit le nombre de gorgées indiqué.</li></ol></section>`}
+<section><h2>Qui joue ?</h2>${editor()}<p class="note">${n<2?'Ajoutez au moins deux joueurs.':'Celui qui conduit joue en « Sans alcool ».'}</p></section>
+<section><h2>On joue à quoi ?</h2>${seg('tab',S.tab,[['partie','Partie'],['mini','Mini-jeux'],['pop','Culture pop']])}
+${pop?`<div class="list">${[...Object.entries(THEMES),['mix',{nom:'Grand mélange',desc:'Les trois thèmes à la fois',c:'#7a5312',t:'#fff'}]].map(([id,m])=>`<button data-act="start" data-v="pop:${id}"${n<2||vide?' disabled':''}><i class="bd" style="--c:${m.c};--t:${m.t}">${ico(id)}</i><span><strong>${m.nom}</strong>${m.desc}</span></button>`).join('')}</div><p class="note">20 cartes par partie. Touchez un thème pour commencer.</p>`:mini?`<div class="list">${MINI.map(m=>{const no=n<2||vide||!can(m);return`<button data-act="start" data-v="${m}"${no?' disabled':''}>${badge(m)}<span><strong>${PACKS[m].nom}</strong>${m==='imposteur'&&S.equipes?'Se joue chacun pour soi':m==='imposteur'&&n<3?'À partir de 3 joueurs':PACKS[m].desc}</span></button>`}).join('')}</div>`
+:`<div class="modes">${Object.entries(MODES).map(([id,m])=>{return`<button data-act="mode" data-v="${id}" aria-pressed="${S.mode===id}"><strong>${m.nom}</strong>${m.desc}</button>`}).join('')}</div>
 <button class="more" data-act="adv" aria-expanded="${S.adv}">${S.adv?'Masquer les réglages':'Personnaliser la partie'}</button>
-${S.adv?`<div class="adv"><div><h3>Cartes</h3><div class="packs">${Object.entries(PACKS).map(([id,p])=>{const lock=id==='piment'&&k;return`<button data-act="pack" data-v="${id}" aria-pressed="${!!S.packs[id]&&!lock}"${lock?' disabled':''}>${badge(id)}<span>${p.nom}</span></button>`}).join('')}</div></div>
+${S.adv?`<div class="adv"><div><h3>Cartes</h3><div class="packs">${Object.entries(PACKS).map(([id,p])=>{return`<button data-act="pack" data-v="${id}" aria-pressed="${!!S.packs[id]}">${badge(id)}<span>${p.nom}</span></button>`}).join('')}</div></div>
 <div><h3>Durée</h3>${seg('len',S.len,[[15,'15 cartes'],[30,'30 cartes'],[60,'60 cartes']])}</div><div><h3>Pénalité maximum</h3>${seg('force',S.force,[[1,'1 gorgée'],[2,'2 gorgées'],[3,'3 gorgées']])}</div><div><h3>Sons</h3>${seg('son',S.son,[[true,'Activés'],[false,'Coupés']])}</div>
 <div><h3>Vos propres cartes</h3><form class="add" data-form="mine"><input id="carte" maxlength="180" autocomplete="off" placeholder="{a} imite tonton Michel" aria-label="Texte de votre carte" value="${esc(S.mdraft)}"><button>Ajouter</button></form><p class="note">{a} et {b} deviennent des prénoms au hasard.</p><ul class="mine">${S.mine.map((m,i)=>`<li><span>${esc(m)}</span><button class="x" data-act="unmine" data-v="${i}" aria-label="Supprimer cette carte">${ico('x')}</button></li>`).join('')}</ul></div></div>`:''}`}
 </section>
-<p class="note">L'abus d'alcool est dangereux pour la santé, à consommer avec modération. Alcool interdit aux mineurs. Chacun peut passer son tour à tout moment.</p>
-</main>${mini?'':`<div class="go"><div class="w"><button class="big" data-act="start" data-v="partie"${ok?'':' disabled'}>${n<2?'Ajoutez deux joueurs':ok?'Lancer la partie':vide?'Une équipe est vide':'Choisissez des cartes'}</button></div></div>`}`};
+<p class="note">Jeu réservé aux adultes, 18 ans et plus. L'abus d'alcool est dangereux pour la santé, à consommer avec modération. Chacun peut passer son tour à tout moment.</p>
+</main>${mini||pop?'':`<div class="go"><div class="w"><button class="big" data-act="start" data-v="partie"${ok?'':' disabled'}>${n<2?'Ajoutez deux joueurs':ok?'Lancer la partie':vide?'Une équipe est vide':'Choisissez des cartes'}</button></div></div>`}`};
 
 const who=(ex)=>`<p class="ask">${ex?'À qui ? Touchez un ou plusieurs prénoms.':'Qui a perdu ? Touchez les prénoms.'}</p><div class="who">${(ex?adv(ex):S.players).map(p=>`<button data-act="sel" data-v="${p.id}" aria-pressed="${S.sel.includes(p.id)}"${S.equipes?` class="e${p.eq}"`:''}>${face(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
 const next=(l='Carte suivante')=>`<button class="big" data-act="next">${l}</button>`;
@@ -143,7 +143,7 @@ function wheel(c){const n=c.ordre.length,pt=(a,r)=>[100+r*Math.sin(a),100-r*Math
   return `<div class="wh"><svg id="wheel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#f1cf97"/>${c.ordre.map((id,i)=>{const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,k=i===n-1&&n%7===1?3:i%7,m=(i+.5)*360/n;return`<path d="M100 100L${pt(a,93)}A93 93 0 0 1 ${pt(b,93)}z" fill="${cols[k]}"/><text x="184" y="100" text-anchor="end" dominant-baseline="central" transform="rotate(${m-90} 100 100)" font-size="${n>9?10:13}" font-weight="800" fill="#fff" stroke="none">${esc((P(id)?.name??'').slice(0,9))}</text>`}).join('')}<circle cx="100" cy="100" r="15" fill="#f1cf97"/></svg><i></i></div>`}
 function game(){
   const c=S.card,f=info(c.type),t=c.type,A=P(c.a),B=P(c.b),ph=S.phase;
-  let pic='',txt='',mid='',foot='',pen=`<p class="pen">En jeu : ${gorg(c.pen)}${kids()?' ou un gage':''}</p>`;
+  let pic='',txt='',mid='',foot='',pen=`<p class="pen">En jeu : ${gorg(c.pen)}</p>`;
   const pics=(ps,m)=>`<div class="pic">${ps.filter(Boolean).map(p=>face(p,m)).join('')}</div>`;
   const val=(n0='Personne')=>`<button class="big" data-act="lose">${S.sel.length?'Valider':n0}</button>`;
   if(ph==='res'){
@@ -196,6 +196,12 @@ function game(){
     if(ph==='cfin'){txt='Perdu !';foot='<button class="big" data-act="fail">Continuer</button>'}
     else if(c.s===3){txt='Trois sur trois !';foot='<button class="big" data-act="win">Choisir qui perd</button>'}
     else{txt=esc(fill('{a}, la suivante est…',c));mid='<p class="hint">Trouve trois fois de suite. L’as est la plus petite, le roi la plus grande.</p>';foot='<div class="two"><button class="big" data-act="plus">Plus haute</button><button class="big alt" data-act="moins">Plus basse</button></div>'}
+  }else if(t==='rebus'){
+    if(ph==='sol'){txt=esc(c.good);foot='<div class="two"><button class="big" data-act="win">Trouvé</button><button class="big alt" data-act="fail">Raté</button></div>'}
+    else{txt=esc(c.txt);mid=`<p class="hint">${esc(fill('{a}, quel titre se cache derrière ces images ?',c))}</p>`;foot='<button class="big" data-act="sol">Voir la réponse</button>'}
+  }else if(t==='secret'){
+    if(ph==='titre'){txt=esc(c.txt);mid=`<p class="hint">${esc(fill('{a}, '+THEMES[c.th].secret,c))}.</p>${live==='chrono'?`<div class="time" id="time">${left}</div>`:`<button data-act="chrono">Lancer le chrono, ${c.sec} s</button>`}`;foot='<div class="two"><button class="big" data-act="win">Trouvé</button><button class="big alt" data-act="fail">Raté</button></div>'}
+    else{pic=pics([A]);txt=esc(fill('{a}, prends le téléphone',c));mid='<p class="hint">Regarde le titre sans le montrer, puis fais-le deviner à la table.</p>';foot='<button class="big" data-act="titre">Voir le titre en secret</button>'}
   }else if(t==='regle'){
     pic=pics(c.txt.includes('{a}')?[A]:c.trio.map(P));txt=esc(fill(c.txt,c));mid='<p class="hint">Valable 8 cartes. Quelqu’un craque ? Touchez la règle en haut de l’écran.</p>';foot=next('Compris');
   }else{
@@ -209,11 +215,11 @@ function game(){
   return `<div class="game${lastKey===[S.view,S.n,S.phase].join()?'':' new'}" style="--c:${f.c};--t:${f.t}"><div class="w top"><button data-act="sheet" data-v="quit" aria-label="Quitter">${ico('x')}</button><div class="bar" role="img" aria-label="Carte ${S.n} sur ${S.max}"><i style="width:${S.n/S.max*100}%"></i></div><button data-act="sheet" data-v="aide" aria-label="Expliquer cette carte">${ico('qui')}</button><button data-act="sheet" data-v="players" aria-label="Joueurs">${ico('gens')}</button></div>
 ${S.equipes?`<p class="score" aria-label="Rouges ${S.sc[0]}, Bleus ${S.sc[1]}"><span class="e0">Rouges <b>${S.sc[0]}</b></span><span class="e1"><b>${S.sc[1]}</b> Bleus</span></p>`:''}
 ${S.rules.filter(r=>!(t==='regle'&&r.id===S.n)).length?`<div class="w rules">${S.rules.filter(r=>!(t==='regle'&&r.id===S.n)).map(r=>`<button data-act="rule" data-v="${r.id}">${esc(r.court)}</button>`).join('')}</div>`:''}
-<main class="w card">${pic?(compact?pic.replace('class="pic"','class="pic sm"'):pic):''}<h2 class="kind">${ICO[t]?ico(t):''}${f.nom}</h2><h1 class="txt${ph==='mot'||live==='devine'?' mot':''}">${txt}</h1>${mid}${pen}</main><div class="foot"><div class="w">${foot}${ph==='play'&&!live&&t!=='eau'&&t!=='regle'?'<button class="ln" data-act="next">Passer cette carte</button>':''}</div></div></div>${S.sheet?sheet():''}`;
+<main class="w card">${pic?(compact?pic.replace('class="pic"','class="pic sm"'):pic):''}<h2 class="kind">${c.th&&t!=='eau'?ico(c.th):ICO[t]?ico(t):''}${f.nom}</h2><h1 class="txt${t==='rebus'&&ph==='play'?' emo':ph==='mot'||live==='devine'||ph==='titre'?' mot':''}">${txt}</h1>${mid}${pen}</main><div class="foot"><div class="w">${foot}${ph==='play'&&!live&&t!=='eau'&&t!=='regle'?'<button class="ln" data-act="next">Passer cette carte</button>':''}</div></div></div>${S.sheet?sheet():''}`;
 }
 function sheet(){
   let h='';
-  if(S.sheet==='aide')h=`<h2>${info(S.card.type).nom}</h2><p>${AIDE[S.card.type]}</p><p><b>Quand on perd :</b> un adulte boit le nombre de gorgées indiqué, un moins de 18 ans fait un gage. Le joker annule une fois par partie.${S.equipes?' L’équipe adverse marque 1 point par perdant.':''}</p><button class="big" data-act="close">J’ai compris</button>`;
+  if(S.sheet==='aide')h=`<h2>${info(S.card.type).nom}</h2><p>${AIDE[S.card.type]}</p><p><b>Quand on perd :</b> on boit le nombre de gorgées indiqué, avec ou sans alcool. Le joker annule une fois par partie.${S.equipes?' L’équipe adverse marque 1 point par perdant.':''}</p><button class="big" data-act="close">J’ai compris</button>`;
   if(S.sheet==='players')h=`<h2>Joueurs</h2><p>Quelqu'un a assez bu ? Passez-le en « Sans alcool », la partie continue.</p><div>${editor()}</div><button class="big" data-act="close">Reprendre</button>`;
   if(S.sheet==='quit')h=`<h2>Arrêter la partie ?</h2><button class="big" data-act="finish">Voir les résultats</button><button data-act="home">Retour à l'accueil</button><button data-act="close">Continuer à jouer</button>`;
   if(S.sheet==='rule'){const r=S.rules.find(x=>x.id===S.ruleId);h=r?`<h2>${esc(r.txt)}</h2><p>Encore ${Math.max(1,r.end-S.n+1)} carte${r.end-S.n>0?'s':''}. Qui a craqué ?</p>${who()}<button class="big" data-act="rulelose">${S.sel.length?'Valider':'Personne, on continue'}</button>`:''}
@@ -250,10 +256,8 @@ function duel(){
     // le clic qui suit l'appui ne doit pas toucher le bouton du dessous
     timers.push(setTimeout(()=>{stop();S.phase='duelfin';render()},450))});
 }
-// une carte « piment » disparaît dès qu'un enfant rejoint la table
-const noKid=()=>{if(S.view==='game'&&S.card?.type==='piment'&&kids()){S.n--;draw()}};
 const addP=()=>{const i=document.getElementById('nom'),n=i.value.trim();if(!n||S.players.length>=16)return;
-  S.players.push({id:S.uid++,name:n,kind:S.kind,pts:0,alc:0,given:0,turns:S.players.length?Math.min(...S.players.map(p=>p.turns)):0});ranger();S.draft='';noKid();render();document.getElementById('nom')?.focus()};
+  S.players.push({id:S.uid++,name:n,kind:S.kind,pts:0,alc:0,given:0,turns:S.players.length?Math.min(...S.players.map(p=>p.turns)):0});ranger();S.draft='';render();document.getElementById('nom')?.focus()};
 let t0=0;
 const compte=(nom,n,fin)=>{stop();live=nom;left=n;timers.push(setInterval(()=>{left--;const e=document.getElementById('time');if(e)e.textContent=left;if(left<=3)beep(left>0?600:240,left>0?.1:.6);if(left<=0){stop();buzz(300);fin()}},1000))};
 const devineCarte=d=>{const c=S.card;if((c.v[c.s+1]-c.v[c.s])*d>0){c.s++;beep(700+c.s*120)}else{S.phase='cfin';beep(180,.3)}};
@@ -263,7 +267,7 @@ const ACT={
   pack:v=>{S.packs[v]=S.packs[v]?0:1;S.mode=null}, len:v=>{S.len=+v;S.mode=null}, force:v=>{S.force=+v;S.mode=null}, tab:v=>S.tab=v, adv:()=>S.adv=!S.adv,
   mode:v=>{const m=MODES[v];S.mode=v;S.packs=Object.fromEntries(Object.keys(PACKS).map(k=>[k,m.packs.includes(k)?1:0]));S.len=m.len;S.force=m.force}, son:v=>S.son=v==='true',
   unmine:v=>S.mine.splice(+v,1),
-  start:v=>{if(v)S.solo=v==='partie'?null:v;S.max=S.solo?10:S.len;S.fini=false;S.vu=true;S.sc=[0,0];S.tour=rnd(2);ranger();S.players.forEach(p=>{p.pts=p.alc=p.given=p.turns=0;p.jk=false});S.n=0;S.rules=[];S.card=null;S.sheet=null;S.view='game';draw();beep(660)},
+  start:v=>{if(v){S.theme=v.startsWith('pop:')?v.slice(4):null;S.solo=v==='partie'||S.theme?null:v}S.max=S.theme?20:S.solo?10:S.len;S.fini=false;S.vu=true;S.sc=[0,0];S.tour=rnd(2);ranger();S.players.forEach(p=>{p.pts=p.alc=p.given=p.turns=0;p.jk=false});S.n=0;S.rules=[];S.card=null;S.sheet=null;S.view='game';draw();beep(660)},
   next:()=>draw(), sel:v=>{v=+v;S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v]},
   lose:()=>S.sel.length?apply(S.sel,S.card.pen):draw(),
   give:()=>S.sel.length?apply(S.sel,S.card.pen,S.card.a):draw(),
@@ -272,6 +276,7 @@ const ACT={
   undo:()=>{const u=JSON.parse(S.undo);S.players=u.players;S.sc=u.sc;S.phase=u.phase;S.sel=u.sel;S.res=null},
   equipes:v=>{S.equipes=v==='true';if(S.equipes)melanger()}, melanger, camp:v=>{const p=P(+v);p.eq=1-p.eq},
   joker:v=>{const r=S.res[+v],p=P(r.id);if(!p||p.jk)return;p.jk=true;if(S.equipes)S.sc[1-p.eq]--;p.pts-=r.n;p.alc=r.alc0;r.off=true;r.eau=false;r.txt='Joker joué, pénalité annulée.';beep(990,.2)},
+  sol:()=>{S.phase='sol'}, titre:()=>{S.phase='titre'},
   impgo:()=>S.phase='pass', impvoir:()=>S.phase='mot', impsuite:()=>{S.card.i++;S.phase=S.card.i<S.card.ordre.length?'pass':'debat'}, impfin:()=>S.phase='impfin',
   impvu:()=>apply([S.card.imp],S.card.pen), implibre:()=>apply(S.card.ordre.filter(i=>i!==S.card.imp),1),
   devgo:()=>{S.card.w=S.card.k=0;compte('devine',45,()=>{S.phase='devfin';S.sheet=null;render()})},
@@ -294,9 +299,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
   if(a==='undo'&&!S.undo)return;
   if(a==='start'||a==='home'||a==='finish')S.ruleRes=false;
   ACT[a](b.dataset.v);render()});
-app.addEventListener('change',e=>{const k=e.target.dataset.kind;if(k){P(+k).kind=e.target.value;noKid();render()}});
+app.addEventListener('change',e=>{const k=e.target.dataset.kind;if(k){P(+k).kind=e.target.value;render()}});
 app.addEventListener('input',e=>{if(e.target.id==='nom')S.draft=e.target.value;if(e.target.id==='carte')S.mdraft=e.target.value;save()});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.form==='add')addP();else{const v=document.getElementById('carte').value.trim();if(v){S.mine.push(v);S.mdraft='';render();document.getElementById('carte').focus()}}});
-function boot(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o?.v===1)S={...S,...o,packs:{...S.packs,...o.packs},mode:o.mode!==undefined?o.mode:null,max:o.max??o.len};ranger();render()}
+function boot(d){let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}if(o?.v===1)S={...S,...o,packs:{...S.packs,...o.packs},mode:o.mode!==undefined?o.mode:null,max:o.max??o.len};
+  // les anciennes versions acceptaient des enfants : on retire ces joueurs
+  if(S.players.some(p=>p.kind==='enfant')){S.players=S.players.filter(p=>p.kind!=='enfant');S.view='home';S.sheet=null}
+  if(!KINDS[S.kind])S.kind='alcool';ranger();render()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }

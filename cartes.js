@@ -1,5 +1,5 @@
 // Contenu du jeu. {a} et {b} sont remplacés par des prénoms.
-// Tous les paquets sauf « piment » doivent rester jouables avec des enfants.
+// Jeu réservé aux adultes.
 const PACKS = {
   jamais:  {nom:"Je n'ai jamais", desc:"Ceux qui l'ont déjà fait trinquent", c:"#a3173a", t:"#fff"},
   qui:     {nom:"Qui de nous", desc:"On pointe du doigt à trois", c:"#96345f", t:"#fff"},
@@ -15,7 +15,7 @@ const PACKS = {
   pile:    {nom:"Chrono pile", desc:"Arrête le temps à l'aveugle", c:"#22527f", t:"#fff"},
   cartes:  {nom:"Plus ou moins", desc:"Trois cartes à deviner", c:"#0b4d40", t:"#fff"},
   famille: {nom:"Esprit de famille", desc:"Générations et souvenirs", c:"#3f6b26", t:"#fff"},
-  piment:  {nom:"Piment", desc:"Entre adultes seulement", c:"#75081f", t:"#fff"}
+  piment:  {nom:"Piment", desc:"Confidences et dossiers", c:"#75081f", t:"#fff"}
 };
 const CARTES = {
 jamais:[
@@ -57,18 +57,18 @@ cartes:["Plus haute ou plus basse ? Trouve trois fois de suite."],
 piment:[
 ["Je n'ai jamais envoyé un message à mon ex après minuit.","Ceux qui l'ont fait perdent"],["Je n'ai jamais stalké un crush jusqu'à ses photos d'il y a cinq ans.","Ceux qui l'ont fait perdent"],["Je n'ai jamais embrassé quelqu'un dont j'ignorais le prénom.","Ceux qui l'ont fait perdent"],["Qui de nous a eu l'ex le plus improbable ? Votez à trois.","Le plus pointé perd"],["{a}, raconte ton pire rendez-vous.","Tu refuses ? Tu perds"],["{a}, lis à voix haute le dernier message que tu as envoyé.","Tu refuses ? Tu perds"],["Je n'ai jamais fait semblant d'être en couple pour qu'on me laisse tranquille.","Ceux qui l'ont fait perdent"],["Qui de nous est le plus grand dragueur ? Votez à trois.","Le plus pointé perd"],["{a}, donne ta pire phrase d'accroche à un verre de la table.","Personne ne rit ? Tu perds"],["Je n'ai jamais eu un crush sur un collègue.","Ceux qui en ont eu un perdent"],["{a}, avoue ton « red flag » en amour.","La table n'est pas d'accord ? Tu perds"],["Qui de nous retournerait avec son ex ? Votez à trois.","Le plus pointé perd"],["Je n'ai jamais quitté un rendez-vous avec une fausse excuse.","Ceux qui l'ont fait perdent"],["{a}, quel est ton crush de célébrité le plus honteux ?","Tu refuses ? Tu perds"],["Je n'ai jamais liké une vieille photo par accident.","Ceux qui l'ont fait perdent"],["{a}, quel est le plus gros mensonge que tu as dit en rendez-vous ?","Tu refuses ? Tu perds"],["Je n'ai jamais relu une vieille conversation avec un ex.","Ceux qui l'ont fait perdent"],["Qui de nous tombe amoureux le plus vite ? Votez à trois.","Le plus pointé perd"],["{a}, note ton dernier rendez-vous sur 10 et justifie.","Tu refuses ? Tu perds"],["Je n'ai jamais regretté une soirée dès le réveil.","Ceux qui l'ont fait perdent"],["{a}, laisse {b} choisir ta prochaine photo de profil.","Tu refuses ? Tu perds"]]
 };
-const GAGES=["imite une poule","fais une grimace de monstre","fais trois sauts de grenouille","parle comme un robot jusqu'à la prochaine carte","tourne deux fois sur toi-même","fais le bruit d'un éléphant","fais ta plus belle révérence","danse pendant dix secondes","dis « spaghetti » avec un accent très chic","fais semblant de nager","marche comme un pingouin","fais un câlin ou un tope-là à ton voisin","chante « Joyeux anniversaire » à un objet","fais un rire de méchant de film","compte jusqu'à dix en chuchotant","fais la statue jusqu'à la prochaine carte"];
 
 // Ambiances proposées à l'accueil
 const MODES={
- famille:{nom:"En famille",desc:"Pour tous les âges, pénalités légères",packs:["qui","defi","quiz","plutot","regle","bombe","famille","imposteur","devine","roue","pile","cartes","jamais"],len:30,force:1},
+ famille:{nom:"En famille",desc:"Ambiance douce, petites pénalités",packs:["qui","defi","quiz","plutot","regle","bombe","famille","imposteur","devine","roue","pile","cartes","jamais"],len:30,force:1},
  amis:{nom:"Entre amis",desc:"Le grand mélange de la soirée",packs:["jamais","qui","defi","quiz","plutot","regle","bombe","duel","imposteur","devine","roue","pile","cartes"],len:30,force:2},
  express:{nom:"Express",desc:"15 cartes, surtout des mini-jeux",packs:["bombe","duel","quiz","devine","roue","pile","cartes","plutot"],len:15,force:2},
- piment:{nom:"Pimentée",desc:"Adultes et confidences",packs:["piment","jamais","qui","defi","plutot","regle","roue"],len:30,force:2}
+ piment:{nom:"Pimentée",desc:"Confidences et dossiers",packs:["piment","jamais","qui","defi","plutot","regle","roue"],len:30,force:2}
 };
 const MINI=["imposteur","devine","bombe","duel","cartes","pile","roue","quiz"];
 // Icônes au trait, 24 × 24
 const ICO={
+ films:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l1-5 16-2 1 4-18 3M9 3l2 5M15 2l2 5"/>',musique:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',jeux:'<path d="M7 7h10q5 0 5 8 0 4-3 4-2 0-4-4H9q-2 4-4 4-3 0-3-4 0-8 5-8zM8 9v4M6 11h4M16 10v.1M18 12v.1"/>',mix:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
  jamais:'<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM6 6l12 12"/>',qui:'<path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.1"/>',
  defi:'<path d="M13 2L5 14h6l-1 8 9-13h-7z"/>',quiz:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 2h6s0-1 1-2a6 6 0 0 0-4-10z"/>',
  plutot:'<path d="M12 21v-8M12 13L5 6M12 13l7-7M5 11V6h5M19 11V6h-5"/>',regle:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',
@@ -81,6 +81,8 @@ const ICO={
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 // Explication en une ou deux phrases, ouverte par le « ? » pendant la partie
 const AIDE={
+ rebus:"Le joueur nommé cherche le titre caché derrière les images. Trouvé : il choisit qui perd. Raté : il perd.",
+ secret:"Le joueur nommé regarde le titre en cachette et le fait deviner. Si la table trouve, il choisit qui perd. Sinon, il perd.",
  jamais:"On lit la phrase. Tous ceux qui l'ont déjà fait ont perdu. Touchez leurs prénoms.",
  qui:"Comptez jusqu'à trois et pointez quelqu'un du doigt. La personne la plus désignée a perdu.",
  defi:"Le joueur nommé fait le défi. Réussi : il choisit qui perd. Raté : c'est lui qui perd.",
