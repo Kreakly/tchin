@@ -4,7 +4,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const LIQ=['#ffb01f','#e8325a','#ff7a2f','#8fd14f','#38a6e8','#f58ac0','#b04a2f','#f7e04a'];
-let S={v:1,view:'home',players:[],uid:1,packs:Object.fromEntries(MODES.famille.packs.map(k=>[k,1])),len:30,force:1,son:true,kind:'alcool',draft:'',mdraft:'',mine:[],mode:'famille',tab:'partie',adv:false,solo:null,theme:null,max:30,equipes:false,sc:[0,0],tour:0,vu:false,seen:[],card:null,n:0,phase:'play',sel:[],res:null,rules:[],undo:null,sheet:null,ruleId:null};
+let S={v:1,view:'home',players:[],uid:1,packs:Object.fromEntries(MODES.famille.packs.map(k=>[k,1])),len:30,force:1,son:true,kind:'alcool',draft:'',mdraft:'',mine:[],mode:'famille',tab:'partie',adv:false,solo:null,theme:null,arc:null,rec:{},max:30,equipes:false,sc:[0,0],tour:0,vu:false,seen:[],card:null,n:0,phase:'play',sel:[],res:null,rules:[],undo:null,sheet:null,ruleId:null};
 let timers=[], left=0, live='';   // live : minuteur en cours, jamais sauvegardé
 const stop=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];live=''};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -53,7 +53,7 @@ function draw(){
   if(!types.length)types=['qui'];
   if(S.rules.length>=2&&types.length>1)types=types.filter(t=>t!=='regle');
   if(types.length>1)types=types.filter(t=>t!==S.card?.type);
-  const type=pick(types), pre=(th?th+'/':'')+type+':', pool=(type==='perso'?S.mine:src[type]).map((c,i)=>[c,pre+(type==='perso'?c:i)]);
+  const type=th==='jeux'&&(S.arc||Math.random()<.65)?'arcade':pick(types), pre=(th?th+'/':'')+type+':', pool=(type==='perso'?S.mine:src[type]).map((c,i)=>[c,pre+(type==='perso'?c:i)]).filter(x=>!(type==='arcade'&&S.arc)||x[0]===S.arc);
   let free=pool.filter(x=>!S.seen.includes(x[1]));
   if(!free.length){S.seen=S.seen.filter(k=>!k.startsWith(pre));free=pool}
   const [c,k]=pick(free); S.seen.push(k);
@@ -63,12 +63,13 @@ function draw(){
   const amis=S.players.filter(p=>p!==a&&p.eq===a.eq), b=pick(S.equipes?(type==='devine'&&amis.length?amis:adv(a.id)):S.players.filter(p=>p!==a));
   const card={type,th,a:a.id,b:b.id,pen:1+rnd(S.force),trio:shuf(S.players).slice(0,3).map(p=>p.id)};
   const raw=Array.isArray(c)?c[0]:c;
-  if(['defi','quiz','duel','pile','cartes','devine','rebus','secret'].includes(type)||String(raw).includes('{a}')){a.turns++;S.tour=1-a.eq||0}
-  if(type==='duel'||type==='devine')b.turns++;
+  if(['defi','quiz','duel','pile','cartes','devine','rebus','secret','arcade'].includes(type)||String(raw).includes('{a}')){a.turns++;S.tour=1-a.eq||0}
+  if(type==='duel'||type==='devine'||type==='arcade')b.turns++;
   if(type==='quiz'){card.txt=c[0];card.good=c[1][0];card.ch=shuf(c[1])}
   else if(type==='plutot')card.ch=c;
   else if(type==='imposteur'){const w=shuf(c);card.mot=w[0];card.faux=w[1];card.ordre=shuf(S.players).map(p=>p.id);card.imp=pick(card.ordre);card.i=0;card.debut=pick(card.ordre)}
   else if(type==='devine'){card.theme=c[0];card.mots=shuf(c[1]);card.w=card.k=0}
+  else if(type==='arcade'){card.g=c;card.s=[]}
   else if(type==='rebus'){card.txt=c[0];card.good=c[1]}
   else if(type==='secret'){card.txt=c;card.sec=45}
   else if(type==='roue'){card.ordre=S.players.map(p=>p.id);card.elu=pick(card.ordre);card.txt=c[0];card.eff=c[1]}
@@ -120,7 +121,7 @@ const home=()=>{const n=S.players.length,vide=S.equipes&&!(team(0).length&&team(
 ${S.vu?'':`<section class="how"><h2>Comment on joue</h2><ol><li>Ajoutez les joueurs et ce qu’ils boivent.</li><li>Lisez la carte à voix haute et jouez.</li><li>Le perdant boit le nombre de gorgées indiqué.</li></ol></section>`}
 <section><h2>Qui joue ?</h2>${editor()}<p class="note">${n<2?'Ajoutez au moins deux joueurs.':'Celui qui conduit joue en « Sans alcool ».'}</p></section>
 <section><h2>On joue à quoi ?</h2>${seg('tab',S.tab,[['partie','Partie'],['mini','Mini-jeux'],['pop','Culture pop']])}
-${pop?`<div class="list">${[...Object.entries(THEMES),['mix',{nom:'Grand mélange',desc:'Les trois thèmes à la fois',c:'#7a5312',t:'#fff'}]].map(([id,m])=>`<button data-act="start" data-v="pop:${id}"${n<2||vide?' disabled':''}><i class="bd" style="--c:${m.c};--t:${m.t}">${ico(id)}</i><span><strong>${m.nom}</strong>${m.desc}</span></button>`).join('')}</div><p class="note">20 cartes par partie. Touchez un thème pour commencer.</p>`:mini?`<div class="list">${MINI.map(m=>{const no=n<2||vide||!can(m);return`<button data-act="start" data-v="${m}"${no?' disabled':''}>${badge(m)}<span><strong>${PACKS[m].nom}</strong>${m==='imposteur'&&S.equipes?'Se joue chacun pour soi':m==='imposteur'&&n<3?'À partir de 3 joueurs':PACKS[m].desc}</span></button>`}).join('')}</div>`
+${pop?`<div class="list">${[...Object.entries(THEMES),['mix',{nom:'Grand mélange',desc:'Les trois thèmes à la fois',c:'#7a5312',t:'#fff'}]].map(([id,m])=>`<button data-act="start" data-v="pop:${id}"${n<2||vide?' disabled':''}><i class="bd" style="--c:${m.c};--t:${m.t}">${ico(id)}</i><span><strong>${m.nom}</strong>${m.desc}</span></button>`).join('')}</div><p class="note">20 cartes par partie. Touchez un thème pour commencer.</p><h3 class="sub">Jouer à un seul jeu d’arcade</h3><div class="list">${JEUX_ARC.map(id=>`<button data-act="start" data-v="arc:${id}"${n<2||vide?' disabled':''}><i class="bd" style="--c:${THEMES.jeux.c};--t:#fff">${ico(id)}</i><span><strong>${ARC[id].nom}</strong>${ARC[id].duo?'À deux en même temps':'Chacun son tour'}${S.rec[id]?' · Record : '+esc(S.rec[id].nom)+', '+S.rec[id].s:''}</span></button>`).join('')}</div>`:mini?`<div class="list">${MINI.map(m=>{const no=n<2||vide||!can(m);return`<button data-act="start" data-v="${m}"${no?' disabled':''}>${badge(m)}<span><strong>${PACKS[m].nom}</strong>${m==='imposteur'&&S.equipes?'Se joue chacun pour soi':m==='imposteur'&&n<3?'À partir de 3 joueurs':PACKS[m].desc}</span></button>`}).join('')}</div>`
 :`<div class="modes">${Object.entries(MODES).map(([id,m])=>{return`<button data-act="mode" data-v="${id}" aria-pressed="${S.mode===id}"><strong>${m.nom}</strong>${m.desc}</button>`}).join('')}</div>
 <button class="more" data-act="adv" aria-expanded="${S.adv}">${S.adv?'Masquer les réglages':'Personnaliser la partie'}</button>
 ${S.adv?`<div class="adv"><div><h3>Cartes</h3><div class="packs">${Object.entries(PACKS).map(([id,p])=>{return`<button data-act="pack" data-v="${id}" aria-pressed="${!!S.packs[id]}">${badge(id)}<span>${p.nom}</span></button>`}).join('')}</div></div>
@@ -196,6 +197,12 @@ function game(){
     if(ph==='cfin'){txt='Perdu !';foot='<button class="big" data-act="fail">Continuer</button>'}
     else if(c.s===3){txt='Trois sur trois !';foot='<button class="big" data-act="win">Choisir qui perd</button>'}
     else{txt=esc(fill('{a}, la suivante est…',c));mid='<p class="hint">Trouve trois fois de suite. L’as est la plus petite, le roi la plus grande.</p>';foot='<div class="two"><button class="big" data-act="plus">Plus haute</button><button class="big alt" data-act="moins">Plus basse</button></div>'}
+  }else if(t==='arcade'){
+    const g=ARC[c.g],rec=S.rec[c.g],vs=`<div class="vs">${[A,B].map((p,i)=>`<span>${esc(p?.name??'')}<b>${c.s[i]??'–'}</b></span>`).join('')}</div>`;
+    if(ph==='arcfin'){const e=c.lose===null;pic=pics(e?[A,B]:[P(c.lose)],'oh');txt=e?'Égalité, trinquez !':esc((P(c.win)?.name??'')+' gagne !');mid=(g.duo?'':vs)+(c.record?'<p class="hint"><b>Nouveau record !</b></p>':'');foot='<button class="big" data-act="arcperd">Continuer</button>'}
+    else{pic=pics(g.duo?[A,B]:[c.s.length?B:A]);txt=g.nom;mid=g.duo?`<p class="hint"><b>${esc(fill('{a} contre {b}',c))}.</b> ${g.but}</p>`:c.s.length?vs+`<p class="hint">${esc(B?.name??'')}, il faut faire mieux que ${c.s[0]} !</p>`:`<p class="hint"><b>${esc(fill('{a} contre {b}',c))}.</b> ${g.but}</p>`;
+      if(rec&&!c.s.length&&!g.duo)mid+=`<p class="hint">Record : ${esc(rec.nom)}, ${rec.s}</p>`;
+      foot=`<button class="big" data-act="arcgo">${g.duo?'Jouer':esc('À '+(c.s.length?B:A)?.name+' de jouer')}</button>`}
   }else if(t==='rebus'){
     if(ph==='sol'){txt=esc(c.good);foot='<div class="two"><button class="big" data-act="win">Trouvé</button><button class="big alt" data-act="fail">Raté</button></div>'}
     else{txt=esc(c.txt);mid=`<p class="hint">${esc(fill('{a}, quel titre se cache derrière ces images ?',c))}</p>`;foot='<button class="big" data-act="sol">Voir la réponse</button>'}
@@ -267,7 +274,7 @@ const ACT={
   pack:v=>{S.packs[v]=S.packs[v]?0:1;S.mode=null}, len:v=>{S.len=+v;S.mode=null}, force:v=>{S.force=+v;S.mode=null}, tab:v=>S.tab=v, adv:()=>S.adv=!S.adv,
   mode:v=>{const m=MODES[v];S.mode=v;S.packs=Object.fromEntries(Object.keys(PACKS).map(k=>[k,m.packs.includes(k)?1:0]));S.len=m.len;S.force=m.force}, son:v=>S.son=v==='true',
   unmine:v=>S.mine.splice(+v,1),
-  start:v=>{if(v){S.theme=v.startsWith('pop:')?v.slice(4):null;S.solo=v==='partie'||S.theme?null:v}S.max=S.theme?20:S.solo?10:S.len;S.fini=false;S.vu=true;S.sc=[0,0];S.tour=rnd(2);ranger();S.players.forEach(p=>{p.pts=p.alc=p.given=p.turns=0;p.jk=false});S.n=0;S.rules=[];S.card=null;S.sheet=null;S.view='game';draw();beep(660)},
+  start:v=>{if(v){S.arc=v.startsWith('arc:')?v.slice(4):null;S.theme=S.arc?'jeux':v.startsWith('pop:')?v.slice(4):null;S.solo=v==='partie'||S.theme?null:v}S.max=S.arc?5:S.theme?20:S.solo?10:S.len;S.fini=false;S.vu=true;S.sc=[0,0];S.tour=rnd(2);ranger();S.players.forEach(p=>{p.pts=p.alc=p.given=p.turns=0;p.jk=false});S.n=0;S.rules=[];S.card=null;S.sheet=null;S.view='game';draw();beep(660)},
   next:()=>draw(), sel:v=>{v=+v;S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v]},
   lose:()=>S.sel.length?apply(S.sel,S.card.pen):draw(),
   give:()=>S.sel.length?apply(S.sel,S.card.pen,S.card.a):draw(),
@@ -276,6 +283,14 @@ const ACT={
   undo:()=>{const u=JSON.parse(S.undo);S.players=u.players;S.sc=u.sc;S.phase=u.phase;S.sel=u.sel;S.res=null},
   equipes:v=>{S.equipes=v==='true';if(S.equipes)melanger()}, melanger, camp:v=>{const p=P(+v);p.eq=1-p.eq},
   joker:v=>{const r=S.res[+v],p=P(r.id);if(!p||p.jk)return;p.jk=true;if(S.equipes)S.sc[1-p.eq]--;p.pts-=r.n;p.alc=r.alc0;r.off=true;r.eau=false;r.txt='Joker joué, pénalité annulée.';beep(990,.2)},
+  arcgo:()=>{const c=S.card,g=ARC[c.g],i=c.s.length,j=P(i?c.b:c.a);
+    ARC.lancer(c.g,g.duo?[P(c.a).name,P(c.b).name]:[j.name],f=>beep(f,.09),r=>{
+      if(S.card!==c)return;
+      if(g.duo){c.win=r?c.b:c.a;c.lose=r?c.a:c.b;S.phase='arcfin'}
+      else{c.s.push(r);if(r>0&&r>(S.rec[c.g]?.s??0)){S.rec[c.g]={nom:j.name,s:r};c.record=true}
+        if(c.s.length===2){const d=c.s[0]-c.s[1];c.lose=d?(d>0?c.b:c.a):null;c.win=d?(d>0?c.a:c.b):null;S.phase='arcfin'}}
+      render()})},
+  arcperd:()=>{const c=S.card;apply(c.lose===null?[c.a,c.b]:[c.lose],c.pen)},
   sol:()=>{S.phase='sol'}, titre:()=>{S.phase='titre'},
   impgo:()=>S.phase='pass', impvoir:()=>S.phase='mot', impsuite:()=>{S.card.i++;S.phase=S.card.i<S.card.ordre.length?'pass':'debat'}, impfin:()=>S.phase='impfin',
   impvu:()=>apply([S.card.imp],S.card.pen), implibre:()=>apply(S.card.ordre.filter(i=>i!==S.card.imp),1),

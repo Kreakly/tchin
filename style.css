@@ -137,3 +137,12 @@ form.add button{flex:none;background:var(--up2);color:var(--or);box-shadow:inset
 #inst ol{text-align:left;list-style:decimal;padding-left:1.3em;font-size:18px;display:grid;gap:8px;max-width:21em}#inst button{max-width:340px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .emo{font-size:clamp(46px,14vw,66px);line-height:1.25;letter-spacing:.04em}
+/* arcade */
+.arc{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;background:radial-gradient(90% 60% at 50% 40%,#5d1428,var(--bg));padding-top:env(safe-area-inset-top);touch-action:none}
+.arctop{display:flex;align-items:center;gap:8px;padding:6px 18px 6px 10px}.arctop button{background:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--mute)}
+.arctop strong{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arctop b{font:600 32px/1 var(--titre);color:var(--or);font-variant-numeric:lining-nums}
+.arczone{position:relative;flex:1;width:100%;max-width:520px;margin-inline:auto}.arc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.arcmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:28px;background:#1a040bcc}.arcmsg[hidden]{display:none}
+.arcmsg h2{font-size:36px}.arcmsg p{max-width:22em}.arcmsg p:empty{display:none}.arcmsg .big{max-width:300px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:300px}.vs span{background:#0000003d;border-radius:14px;padding:9px 6px;font-weight:600;font-size:15px;overflow-wrap:anywhere}.vs b{display:block;font:600 34px/1.1 var(--titre);font-variant-numeric:lining-nums}
+.home h3.sub{margin:26px 0 4px}

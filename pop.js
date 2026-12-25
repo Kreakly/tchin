@@ -4,9 +4,9 @@
 const THEMES={
  films:{nom:"Films et séries",desc:"Répliques, mimes et rébus",c:"#8a1a2c",t:"#fff",secret:"mime ce film ou cette série, sans un mot"},
  musique:{nom:"Musique",desc:"Fredonne, devine, chante",c:"#5b2a86",t:"#fff",secret:"fredonne cette chanson, sans les paroles"},
- jeux:{nom:"Jeux vidéo",desc:"Consoles, héros et souvenirs",c:"#14596b",t:"#fff",secret:"fais deviner ce jeu sans dire un mot de son titre"}
+ jeux:{nom:"Jeux vidéo",desc:"De vrais jeux d'arcade, en duel",c:"#14596b",t:"#fff",secret:"fais deviner ce jeu sans dire un mot de son titre"}
 };
-const POPTYPES={quiz:"Quiz",rebus:"Rébus",secret:"À deviner",jamais:"Je n'ai jamais",qui:"Qui de nous",bombe:"La bombe",plutot:"Tu préfères",defi:"Défi"};
+const POPTYPES={arcade:"Arcade",quiz:"Quiz",rebus:"Rébus",secret:"À deviner",jamais:"Je n'ai jamais",qui:"Qui de nous",bombe:"La bombe",plutot:"Tu préfères",defi:"Défi"};
 const POP={
 films:{
 quiz:[
@@ -67,6 +67,7 @@ bombe:["un chanteur français","une chanson de Johnny Hallyday","un groupe de ro
 plutot:[["Ne plus jamais danser","Ne plus jamais chanter"],["Un concert de ton idole","Dix concerts d'inconnus"],["Une seule chanson toute ta vie","Jamais deux fois la même"],["Que du rap","Que de la variété française"],["Chanter juste mais danser mal","Danser bien mais chanter faux"],["Revenir aux années 80","Revenir aux années 2000"]],
 defi:[["{a}, chante un refrain en version opéra.",30],["{a}, chante un refrain célèbre avec la bouche fermée. La table doit trouver.",30],["{a}, fais un rap de quatre lignes sur {b}.",45],["{a} et {b}, faites un duo d'amour improvisé.",40],["{a}, cite 6 chansons françaises avec le mot « amour ».",35],["{a}, fais un solo de guitare invisible.",20],["{a}, montre ta meilleure chorégraphie de mariage.",25],["{a}, chante « Joyeux anniversaire » en chanteur de métal.",25]]},
 jeux:{
+arcade:JEUX_ARC,
 quiz:[
 ["De quel pays vient Nintendo ?",["Le Japon","La Corée du Sud","Les États-Unis","La Chine"]],
 ["Comment s'appelle le frère de Mario ?",["Luigi","Wario","Toad","Yoshi"]],
@@ -91,8 +92,6 @@ quiz:[
 rebus:[["🍄👨‍🔧👸","Super Mario"],["🏎️🍌🐢","Mario Kart"],["🦔💨💍","Sonic"],["🟡👻🍒","Pac-Man"],["⛏️🟩🧱","Minecraft"],["🐦😡🐷","Angry Birds"],["🍬💥📱","Candy Crush"],["🚀🔪🕵️","Among Us"],["🧟🌻🥜","Plantes contre Zombies"],["🏝️🦝🏠","Animal Crossing"],["🔫🚁🏝️🏆","Fortnite"],["🚗⚽🚀","Rocket League"],["🗡️🧝‍♂️👸🛡️","The Legend of Zelda"],["🤠🐎🔫","Red Dead Redemption"],["🏠👨‍👩‍👧💚","Les Sims"],["🦍🍌🛢️","Donkey Kong"]],
 secret:["Tetris","Pac-Man","Mario Kart","Minecraft","Les Sims","Fortnite","GTA","Candy Crush","Pokémon","FIFA","Call of Duty","Zelda","Sonic","Among Us","Just Dance","Guitar Hero","Street Fighter","Animal Crossing","Tomb Raider","Snake","Angry Birds","Assassin's Creed","Wii Sports","Rocket League"],
 jamais:["lancé ou cassé une manette de rage","joué jusqu'au lever du soleil","fait semblant de perdre pour faire plaisir","accusé la manette après une défaite","tué un Sims exprès","dépensé de l'argent dans un jeu gratuit","joué au travail ou en cours","soufflé dans une cartouche","annulé une sortie pour jouer","triché avec un code"],
-qui:["est le plus mauvais joueur, dans tous les sens","regarde l'écran de l'autre","abandonnerait au tutoriel","passerait trois heures à créer son personnage","pourrait devenir streamer","appuie sur tous les boutons au hasard","tomberait le premier de la route Arc-en-ciel","insulte la console","a encore son ancienne console au grenier"],
 bombe:["un jeu Nintendo","un Pokémon","une console","un personnage de jeu vidéo","un jeu de course","un jeu de combat","un jeu sur téléphone","un jeu de sport","un objet de Mario Kart","un jeu de tir","un jeu auquel on joue à plusieurs","un objet que l'on trouve dans Minecraft"],
-plutot:[["Vivre dans Animal Crossing","Vivre dans GTA"],["Que des jeux rétro","Que des jeux récents"],["Un Pikachu à la maison","Un Yoshi pour aller au travail"],["Rejouer ta vie depuis une sauvegarde","Passer les moments ennuyeux"],["Jouer sans le son","Jouer sans la couleur"],["Gagner en trichant","Perdre avec honneur"]],
 defi:[["{a}, fais deviner un personnage de jeu en mimant ses mouvements.",30],["{a}, fredonne la musique d'un jeu. La table doit trouver.",30],["{a}, cite 8 Pokémon.",20],["{a}, déplace-toi comme un personnage qui bugge.",20],["{a}, commente les gestes de {b} comme un match d'e-sport.",30],["{a}, cite 5 jeux avec Mario.",20],["{a} et {b}, faites un combat de Street Fighter au ralenti.",30],["{a}, parle comme un personnage de quête pendant une minute.",60]]}
 };
