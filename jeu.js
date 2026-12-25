@@ -11,7 +11,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 
 /* Son */
 let ac;
-const beep=(f=660,d=.12,type='square',v=.08)=>{ if(!S.son)return; try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{} };
+const beep=(f=660,d=.12,type='triangle',v=.16)=>{ if(!S.son)return; try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{} };
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 
 /* Personnages : le verre dit ce que boit le joueur */
@@ -20,7 +20,8 @@ function glass(kind,col,look=0,mood='smile'){
   const id='g'+(++gid), ink='#2a0a1c';
   const face=(x,y)=>`<g fill="${ink}"><ellipse cx="${x-13}" cy="${y}" rx="4.5" ry="6"/><ellipse cx="${x+13}" cy="${y}" rx="4.5" ry="6"/><circle cx="${x-11.5}" cy="${y-2}" r="1.6" fill="#fff"/><circle cx="${x+14.5}" cy="${y-2}" r="1.6" fill="#fff"/></g>${mood==='oh'?`<ellipse cx="${x}" cy="${y+15}" rx="5" ry="6.5" fill="${ink}"/>`:`<path d="M${x-9} ${y+10}q9 13 18 0z" fill="${ink}"/><path d="M${x-4} ${y+15}q4 3 8 0" stroke="#ff7d92" stroke-width="3" fill="none"/>`}<g fill="#ff5c7a" opacity=".55"><ellipse cx="${x-23}" cy="${y+9}" rx="5" ry="3.5"/><ellipse cx="${x+23}" cy="${y+9}" rx="5" ry="3.5"/></g>`;
   const legs=(x,y)=>`<path d="M${x-13} ${y}v10h-9M${x+13} ${y}v10h9" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const wrap=s=>`<svg viewBox="0 0 120 150" aria-hidden="true">${s}</svg>`;
+  const rgb=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)), ton=(k,b)=>`rgb(${rgb.map(x=>Math.round(x*k+b)).join()})`;
+  const wrap=s=>`<svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="l${id}" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="${ton(.72,71)}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${ton(.7,0)}"/></linearGradient></defs><ellipse cx="60" cy="145" rx="38" ry="4.5" fill="#000" opacity=".28"/>${s.replaceAll(`fill="${col}"`,`fill="url(#l${id})"`)}</svg>`;
   if(kind==='enfant') return wrap(`${legs(58,134)}<path d="M72 36V12l18-6" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M72 36V12l18-6" fill="none" stroke="#d81e46" stroke-width="7" stroke-dasharray="6 6"/><path d="M24 46l12-16h56l6 16z" fill="#fff"/><path d="M24 46h74v82q0 8-8 8H32q-8 0-8-8z" fill="${col}"/><path d="M84 46h14v82q0 8-8 8h-6z" fill="${ink}" opacity=".16"/><path d="M24 60h74v7H24z" fill="#fff"/><circle cx="58" cy="94" r="31" fill="#fff" opacity=".8"/>${face(58,88)}`);
   if(kind==='soft') return wrap(`${legs(58,134)}<path d="M68 60L82 8h14" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><clipPath id="${id}"><path d="M22 32h74l-9 98q-1 8-9 8H40q-8 0-9-8z"/></clipPath><g clip-path="url(#${id})"><path d="M0 0h120v150H0z" fill="#fff" opacity=".65"/><path d="M0 54q30-8 60 0t60 0v96H0z" fill="${col}"/><rect x="34" y="50" width="17" height="17" rx="4" fill="#fff" opacity=".65" transform="rotate(14 42 58)"/><rect x="62" y="56" width="16" height="16" rx="4" fill="#fff" opacity=".55" transform="rotate(-12 70 64)"/><path d="M84 0h36v150H74z" fill="${ink}" opacity=".14"/></g><circle cx="24" cy="34" r="17" fill="#ffe14a"/><circle cx="24" cy="34" r="12.5" fill="#fff6b8"/><path d="M24 22v24M12 34h24M16 26l16 16M32 26L16 42" stroke="#ffd21f" stroke-width="2.5"/>${face(58,94)}`);
   const v=look%3;
@@ -39,7 +40,7 @@ const melanger=()=>{const l=shuf(S.players).sort((a,b)=>(a.kind==='enfant')-(b.k
 const adv=a=>{const l=S.players.filter(p=>p.id!==a&&(!S.equipes||p.eq!==P(a)?.eq));return l.length?l:S.players.filter(p=>p.id!==a)};
 const can=k=>!(k==='imposteur'&&S.equipes)&&!(k==='piment'&&kids())&&!(k==='imposteur'&&S.players.length<3);
 const packsOn=()=>Object.keys(PACKS).filter(k=>S.packs[k]&&can(k)).concat(S.mine.length?['perso']:[]);
-const info=t=>t==='perso'?{nom:'Votre carte',c:'#5fd3c4',t:'#2a0a1c'}:t==='eau'?{nom:"Tournée d'eau",c:'#8fe0ee',t:'#2a0a1c'}:PACKS[t];
+const info=t=>t==='perso'?{nom:'Votre carte',c:'#74452a',t:'#fff'}:t==='eau'?{nom:"Tournée d'eau",c:'#12627a',t:'#fff'}:PACKS[t];
 const gorg=n=>n+(n>1?' gorgées':' gorgée');
 
 /* Tirage */
@@ -79,7 +80,13 @@ function draw(){
   S.card=card;
 }
 const fill=(s,c)=>String(s).replaceAll('{a}',P(c.a)?.name??'Quelqu’un').replaceAll('{b}',P(c.b)?.name??'quelqu’un').replace(/ ([:;?!»])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+function confettis(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(let i=0;i<44;i++){const e=document.createElement('i');e.className='conf';e.style.left=rnd(100)+'%';e.style.background=pick(['#f1cf97','#fff3ec','#e2385c','#d9a65c']);document.body.append(e);
+    e.animate([{transform:'none'},{transform:`translate(${rnd(160)-80}px,${innerHeight+40}px) rotate(${rnd(1440)}deg)`}],{duration:1800+rnd(1800),delay:rnd(700),easing:'cubic-bezier(.3,.2,.6,1)',fill:'both'}).onfinish=()=>e.remove()}
+}
 function finish(){
+  if(S.view==='game')confettis();
   stop();S.sheet=null;S.view='end';
   if(!S.solo&&S.n>=10&&!S.fini){const d=S.sc[0]-S.sc[1];(S.equipes?(d?team(d>0?0:1):[]):[rank()[0]]).forEach(w=>w.wins=(w.wins||0)+1)}
   S.fini=true;
@@ -132,8 +139,8 @@ const carte=(v,s)=>`<div class="kc${s<2?' r':''}"><b>${{1:'A',11:'V',12:'D',13:'
 // l'élu est tiré avant : la roue s'arrête au milieu de sa part
 const angle=c=>{const n=c.ordre.length;return 360*5-(c.ordre.indexOf(c.elu)+.5)*360/n};
 function wheel(c){const n=c.ordre.length,pt=(a,r)=>[100+r*Math.sin(a),100-r*Math.cos(a)].map(x=>x.toFixed(2)).join(' ');
-  const cols=['#d81e46','#ffd21f','#2b4be0','#ff9ec4','#ff7a2f','#c5e84a','#7ed6ff'];
-  return `<div class="wh"><svg id="wheel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#fff"/>${c.ordre.map((id,i)=>{const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,k=i===n-1&&n%7===1?3:i%7,m=(i+.5)*360/n;return`<path d="M100 100L${pt(a,93)}A93 93 0 0 1 ${pt(b,93)}z" fill="${cols[k]}"/><text x="184" y="100" text-anchor="end" dominant-baseline="central" transform="rotate(${m-90} 100 100)" font-size="${n>9?10:13}" font-weight="800" fill="${k===0||k===2?'#fff':'#2a0a1c'}">${esc((P(id)?.name??'').slice(0,9))}</text>`}).join('')}<circle cx="100" cy="100" r="15" fill="#fff"/></svg><i></i></div>`}
+  const cols=['#b01a3e','#22418f','#a86a0c','#51307d','#b8481a','#2f6b3a','#96345f'];
+  return `<div class="wh"><svg id="wheel" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#f1cf97"/>${c.ordre.map((id,i)=>{const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,k=i===n-1&&n%7===1?3:i%7,m=(i+.5)*360/n;return`<path d="M100 100L${pt(a,93)}A93 93 0 0 1 ${pt(b,93)}z" fill="${cols[k]}"/><text x="184" y="100" text-anchor="end" dominant-baseline="central" transform="rotate(${m-90} 100 100)" font-size="${n>9?10:13}" font-weight="800" fill="#fff" stroke="none">${esc((P(id)?.name??'').slice(0,9))}</text>`}).join('')}<circle cx="100" cy="100" r="15" fill="#f1cf97"/></svg><i></i></div>`}
 function game(){
   const c=S.card,f=info(c.type),t=c.type,A=P(c.a),B=P(c.b),ph=S.phase;
   let pic='',txt='',mid='',foot='',pen=`<p class="pen">En jeu : ${gorg(c.pen)}${kids()?' ou un gage':''}</p>`;
@@ -202,7 +209,7 @@ function game(){
   return `<div class="game${lastKey===[S.view,S.n,S.phase].join()?'':' new'}" style="--c:${f.c};--t:${f.t}"><div class="w top"><button data-act="sheet" data-v="quit" aria-label="Quitter">${ico('x')}</button><div class="bar" role="img" aria-label="Carte ${S.n} sur ${S.max}"><i style="width:${S.n/S.max*100}%"></i></div><button data-act="sheet" data-v="aide" aria-label="Expliquer cette carte">${ico('qui')}</button><button data-act="sheet" data-v="players" aria-label="Joueurs">${ico('gens')}</button></div>
 ${S.equipes?`<p class="score" aria-label="Rouges ${S.sc[0]}, Bleus ${S.sc[1]}"><span class="e0">Rouges <b>${S.sc[0]}</b></span><span class="e1"><b>${S.sc[1]}</b> Bleus</span></p>`:''}
 ${S.rules.filter(r=>!(t==='regle'&&r.id===S.n)).length?`<div class="w rules">${S.rules.filter(r=>!(t==='regle'&&r.id===S.n)).map(r=>`<button data-act="rule" data-v="${r.id}">${esc(r.court)}</button>`).join('')}</div>`:''}
-<main class="w card">${pic?(compact?pic.replace('class="pic"','class="pic sm"'):pic):''}<h2 class="kind">${f.nom}</h2><h1 class="txt${ph==='mot'||live==='devine'?' mot':''}">${txt}</h1>${mid}${pen}</main><div class="foot"><div class="w">${foot}${ph==='play'&&!live&&t!=='eau'&&t!=='regle'?'<button class="ln" data-act="next">Passer cette carte</button>':''}</div></div></div>${S.sheet?sheet():''}`;
+<main class="w card">${pic?(compact?pic.replace('class="pic"','class="pic sm"'):pic):''}<h2 class="kind">${ICO[t]?ico(t):''}${f.nom}</h2><h1 class="txt${ph==='mot'||live==='devine'?' mot':''}">${txt}</h1>${mid}${pen}</main><div class="foot"><div class="w">${foot}${ph==='play'&&!live&&t!=='eau'&&t!=='regle'?'<button class="ln" data-act="next">Passer cette carte</button>':''}</div></div></div>${S.sheet?sheet():''}`;
 }
 function sheet(){
   let h='';
@@ -218,7 +225,7 @@ function end(){
   const d=S.sc[0]-S.sc[1],g0=S.equipes&&d?team(d>0?0:1):null;
   const titre=S.equipes?(d?EQ[d>0?0:1]+' gagnent !':'Égalité parfaite !'):esc(r[0].name)+(S.solo?' gagne':' gagne la soirée');
   const haut=S.equipes?`<div class="pic sm eqwin">${(g0||S.players).slice(0,8).map(p=>face(p)).join('')}</div><p class="score"><span class="e0">Rouges <b>${S.sc[0]}</b></span><span class="e1"><b>${S.sc[1]}</b> Bleus</span></p>`:null;
-  return `<div class="end"><div class="w"><h1>${titre}</h1>${haut??`<div class="pod">${order.map(p=>{const i=top.indexOf(p);return`<div>${face(p)}<p style="padding-bottom:${[62,38,16][i]}px">${i?i+1+'e':'1er'}<br>${esc(p.name)}</p></div>`}).join('')}</div>`}</div><div class="body"><div class="w">
+  return `<div class="end"><div class="w"><h1>${titre}</h1>${haut??`<div class="pod">${order.map(p=>{const i=top.indexOf(p);return`<div${i?'':' class="un"'}>${face(p)}<p style="padding-bottom:${[62,38,16][i]}px">${i?i+1+'e':'1er'}<br>${esc(p.name)}</p></div>`}).join('')}</div>`}</div><div class="body"><div class="w">
 <ul style="margin:0">${r.map(p=>`<li><span>${esc(p.name)}</span><span>${p.pts} pénalité${p.pts>1?'s':''}</span></li>`).join('')}</ul>
 <p>${l.pts?`<b>Plus grande soif :</b> ${esc(l.name)}. `:''}${g.given?`<b>Meilleur camarade :</b> ${esc(g.name)}, ${g.given} pénalité${g.given>1?'s':''} offerte${g.given>1?'s':''}.`:''}</p>
 <p class="note" style="margin:0">Ceux qui ont bu ne reprennent pas le volant. Si quelqu'un ne se réveille pas ou respire mal, appelez le 112.</p>

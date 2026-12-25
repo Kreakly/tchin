@@ -1,21 +1,21 @@
 // Contenu du jeu. {a} et {b} sont remplacés par des prénoms.
 // Tous les paquets sauf « piment » doivent rester jouables avec des enfants.
 const PACKS = {
-  jamais:  {nom:"Je n'ai jamais", desc:"Ceux qui l'ont déjà fait trinquent", c:"#d81e46", t:"#fff"},
-  qui:     {nom:"Qui de nous", desc:"On pointe du doigt à trois", c:"#ff9ec4", t:"#2a0a1c"},
-  defi:    {nom:"Défis", desc:"Mimes, imitations, chrono", c:"#ff7a2f", t:"#2a0a1c"},
-  quiz:    {nom:"Quiz", desc:"Quatre réponses, une bonne", c:"#2b4be0", t:"#fff"},
-  plutot:  {nom:"Tu préfères", desc:"La minorité trinque", c:"#7ed6ff", t:"#2a0a1c"},
-  regle:   {nom:"Règles", desc:"Elles durent plusieurs cartes", c:"#cdb4ff", t:"#2a0a1c"},
-  bombe:   {nom:"La bombe", desc:"Réponds et passe le téléphone", c:"#2a0a1c", t:"#fff"},
-  duel:    {nom:"Duel réflexe", desc:"Deux joueurs, un écran", c:"#ff7f94", t:"#2a0a1c"},
-  imposteur:{nom:"L'imposteur", desc:"Un joueur a un autre mot", c:"#5a2a82", t:"#fff"},
-  devine:  {nom:"Devine-mot", desc:"5 mots en 45 secondes", c:"#ffb01f", t:"#2a0a1c"},
-  roue:    {nom:"La roue", desc:"Le hasard choisit", c:"#5fd3c4", t:"#2a0a1c"},
-  pile:    {nom:"Chrono pile", desc:"Arrête le temps à l'aveugle", c:"#8fd0ff", t:"#2a0a1c"},
-  cartes:  {nom:"Plus ou moins", desc:"Trois cartes à deviner", c:"#0d6b5c", t:"#fff"},
-  famille: {nom:"Esprit de famille", desc:"Générations et souvenirs", c:"#c5e84a", t:"#2a0a1c"},
-  piment:  {nom:"Piment", desc:"Entre adultes seulement", c:"#a00d2c", t:"#fff"}
+  jamais:  {nom:"Je n'ai jamais", desc:"Ceux qui l'ont déjà fait trinquent", c:"#a3173a", t:"#fff"},
+  qui:     {nom:"Qui de nous", desc:"On pointe du doigt à trois", c:"#96345f", t:"#fff"},
+  defi:    {nom:"Défis", desc:"Mimes, imitations, chrono", c:"#ad4312", t:"#fff"},
+  quiz:    {nom:"Quiz", desc:"Quatre réponses, une bonne", c:"#1f3f9e", t:"#fff"},
+  plutot:  {nom:"Tu préfères", desc:"La minorité trinque", c:"#17627f", t:"#fff"},
+  regle:   {nom:"Règles", desc:"Elles durent plusieurs cartes", c:"#524391", t:"#fff"},
+  bombe:   {nom:"La bombe", desc:"Réponds et passe le téléphone", c:"#1d1015", t:"#fff"},
+  duel:    {nom:"Duel réflexe", desc:"Deux joueurs, un écran", c:"#a82a3c", t:"#fff"},
+  imposteur:{nom:"L'imposteur", desc:"Un joueur a un autre mot", c:"#40206a", t:"#fff"},
+  devine:  {nom:"Devine-mot", desc:"5 mots en 45 secondes", c:"#895807", t:"#fff"},
+  roue:    {nom:"La roue", desc:"Le hasard choisit", c:"#0d655c", t:"#fff"},
+  pile:    {nom:"Chrono pile", desc:"Arrête le temps à l'aveugle", c:"#22527f", t:"#fff"},
+  cartes:  {nom:"Plus ou moins", desc:"Trois cartes à deviner", c:"#0b4d40", t:"#fff"},
+  famille: {nom:"Esprit de famille", desc:"Générations et souvenirs", c:"#3f6b26", t:"#fff"},
+  piment:  {nom:"Piment", desc:"Entre adultes seulement", c:"#75081f", t:"#fff"}
 };
 const CARTES = {
 jamais:[
