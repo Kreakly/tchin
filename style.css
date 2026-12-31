@@ -146,3 +146,4 @@ form.add button{flex:none;background:var(--up2);color:var(--or);box-shadow:inset
 .arcmsg h2{font-size:36px}.arcmsg p{max-width:22em}.arcmsg p:empty{display:none}.arcmsg .big{max-width:300px}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:300px}.vs span{background:#0000003d;border-radius:14px;padding:9px 6px;font-weight:600;font-size:15px;overflow-wrap:anywhere}.vs b{display:block;font:600 34px/1.1 var(--titre);font-variant-numeric:lining-nums}
 .home h3.sub{margin:26px 0 4px}
+.feu{display:flex;gap:4px;color:#ffffff40}.feu .on{color:#ffc36b}.feu .on .ico{fill:#ff7a3c}
