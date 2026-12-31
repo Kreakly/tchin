@@ -68,6 +68,7 @@ const MODES={
 const MINI=["imposteur","devine","bombe","duel","cartes","pile","roue","quiz"];
 // Icônes au trait, 24 × 24
 const ICO={
+ av:'<path d="M4 5h16v11h-9l-4 4v-4H4zM12 8v3M12 13.5v.1"/>',vote:'<path d="M4 11h16v10H4zM8 11l2-8h6l-1 8M9 15h6"/>',mytho:'<path d="M4 13q0-9 8-9t8 9q0 8-8 8t-8-8zM8 11h2M14 11h2M9 16q3-2 6 0"/>',tete:'<path d="M9 21v-4H6v-4L4 12q1-9 9-9t7 8q0 4-3 6v4M10 9q3-3 5 0t-3 4"/>',pmu:'<path d="M5 21V3M5 4h14l-3 4 3 4H5"/>',roi:'<path d="M4 18L3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16"/>',chill:'<path d="M5 4h14l-7 9zM12 13v7M8 21h8"/>',
  hot:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 1 1 2 1 3 2-2 2-5 2-8z"/>',
  tour:'<path d="M4 15h16v6H4zM6 9h12v6H6zM9 3h8v6H9z"/>',bouchon:'<path d="M6 21v-7q0-3 3-4V7h6v3q3 1 3 4v7zM9 4h6"/>',serpent:'<path d="M4 20h9a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h9M18 2v4"/>',barman:'<path d="M3 17h18M12 17v4M7 4h10l-2 9H9z"/>',memoire:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',pong:'<path d="M7 3h10M7 21h10M4 12h2M18 12h2"/><circle cx="12" cy="12" r="2"/>',baston:'<path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
  films:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l1-5 16-2 1 4-18 3M9 3l2 5M15 2l2 5"/>',musique:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',jeux:'<path d="M7 7h10q5 0 5 8 0 4-3 4-2 0-4-4H9q-2 4-4 4-3 0-3-4 0-8 5-8zM8 9v4M6 11h4M16 10v.1M18 12v.1"/>',mix:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/>',
@@ -83,6 +84,12 @@ const ICO={
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 // Explication en une ou deux phrases, ouverte par le « ? » pendant la partie
 const AIDE={
+ av:"Le joueur nommé choisit action ou vérité. S'il le fait, il choisit qui perd. S'il refuse, il boit, et personne n'insiste.",
+ vote:"Faites tourner le téléphone. Chacun touche un prénom en cachette. Le plus cité a perdu, et personne ne sait qui a voté quoi.",
+ mytho:"Le joueur nommé regarde en cachette s'il doit dire vrai ou mentir, puis raconte. Ceux qui se trompent ont perdu. Si personne ne se trompe, c'est lui qui perd.",
+ tete:"Le joueur nommé choisit en cachette. À trois, les autres annoncent sa réponse. Ceux qui se trompent ont perdu.",
+ pmu:"Touchez chaque prénom pour changer son verre, puis lancez la course. Ceux qui n'ont pas misé sur le gagnant boivent une gorgée.",
+ roi:"Une carte à jouer est tirée, et chaque valeur a sa règle. Suivez ce qui est écrit.",
  quest:"Le joueur nommé répond franchement et choisit qui perd. S'il refuse, il boit, et personne n'insiste.",
  arcade:"Deux joueurs s'affrontent sur un vrai petit jeu. Le moins bon score a perdu. En cas d'égalité, les deux trinquent.",
  rebus:"Le joueur nommé cherche le titre caché derrière les images. Trouvé : il choisit qui perd. Raté : il perd.",
